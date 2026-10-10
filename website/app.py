@@ -148,6 +148,19 @@ def logout():
     flash("You have been signed out.", "info")
     return redirect(url_for('login'))
 
+@app.route('/seed-demo-data')
+def seed_data_route():
+    conn = get_connection()
+    try:
+        for dept in DEPARTMENTS:
+            head_teacher_service.seed_department_from_csv(conn, dept['dept_code'])
+        flash("Demo data has been populated successfully!", "success")
+    except Exception as e:
+        flash(f"Error seeding demo data: {e}", "error")
+    finally:
+        conn.close()
+    return redirect(url_for('login'))
+
 @app.route('/setup')
 def setup_page():
     return render_template('setup.html', departments=DEPARTMENTS)
